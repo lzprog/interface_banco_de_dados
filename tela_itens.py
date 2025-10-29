@@ -41,6 +41,10 @@ class TelaItens(Tela):
     def __init__(self, parent=None):
         super().__init__("PAINEL - Itens", parent)
         self.p = ProdutosRepository()
+        self.table = QTableWidget()
+        self.layout_conteudo.addWidget(self.table)
+        colunas = ["ID", "NOME", "MARCA", "TIPO", "PREÇO", "QUANTIDADE"]
+        self.atualizar_tabela(self.p, self.table, colunas)
         
 
         #BOTOES_CONFIG
@@ -80,6 +84,38 @@ class TelaItens(Tela):
         self.layout_conteudo.addWidget(conteiner_botoes, 
                                      alignment=Qt.AlignmentFlag.AlignCenter)
     
+    def atualizar_tabela(self, c : ProdutosRepository, table : QTableWidget, columns):
+        fonte_table = QFont("Segoe UI", 12)
+        fonte_table.setBold(True)
+        table.setFont(fonte_table)
+        table.setStyleSheet(estilo_dialogo_formulario)
+        colunas = columns
+        self.table.setColumnCount(len(colunas))
+        self.table.setHorizontalHeaderLabels(colunas)
+        self.table.setRowCount(0)
+        try:
+            all = c.read_all()
+            if all:
+                for i, obj in enumerate(all):
+                    self.table.insertRow(i)
+
+                    id = QTableWidgetItem(str(obj['produto_id']))
+                    nome = QTableWidgetItem(str(obj['nome_produto']))
+                    marca = QTableWidgetItem(str(obj['marca']))
+                    tipo = QTableWidgetItem(str(obj['tipo']))
+                    preco = QTableWidgetItem(str(obj['preco']))
+                    qtd = QTableWidgetItem(str(obj['qtd_estoque']))
+
+                    self.table.setItem(i, 0, id)
+                    self.table.setItem(i, 1, nome)
+                    self.table.setItem(i, 2, marca)
+                    self.table.setItem(i, 3, tipo)
+                    self.table.setItem(i, 4, preco)
+                    self.table.setItem(i, 5, qtd)
+
+        except Exception as e:
+            print(f"ERRO: {e}")
+
     @pyqtSlot()
     def abrir_dialog_create(self):
 

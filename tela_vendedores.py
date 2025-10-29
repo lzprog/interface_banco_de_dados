@@ -41,6 +41,12 @@ class TelaVendedores(Tela):
     def __init__(self, parent=None):
         super().__init__("PAINEL - Vendedores", parent)
         self.ven = VendedoresRepository()
+        self.table = QTableWidget()
+        self.layout_conteudo.addWidget(self.table)
+        colunas = ["MATRÍCULA", "VENDEDOR", "DATA", "SALÁRIO", "STATUS", "DESLIGAMENTO"]
+        self.atualizar_tabela(self.ven, self.table, colunas)
+        
+        
 
         #BOTOES_CONFIG
         layout_botoes =  QVBoxLayout()
@@ -79,6 +85,36 @@ class TelaVendedores(Tela):
         self.layout_conteudo.addWidget(conteiner_botoes,
                                        alignment=Qt.AlignmentFlag.AlignCenter)
     
+    def atualizar_tabela(self, c : VendedoresRepository, table : QTableWidget, columns):
+        fonte_table = QFont("Segoe UI", 12)
+        fonte_table.setBold(True)
+        table.setFont(fonte_table)
+        table.setStyleSheet(estilo_dialogo_formulario)
+        colunas = columns
+        self.table.setColumnCount(len(colunas))
+        self.table.setHorizontalHeaderLabels(colunas)
+        self.table.setRowCount(0)
+        try:
+            all = c.read_all()
+            if all:
+                for i, obj in enumerate(all):
+                    self.table.insertRow(i)
+                    mat = QTableWidgetItem(str(obj['matricula']))
+                    nome_vendedor = QTableWidgetItem(str(obj['nome_vendedor']))
+                    dt_admissao = QTableWidgetItem(str(obj['data_admissao']))
+                    salario_base = QTableWidgetItem(str(obj['salario_base']))
+                    status = QTableWidgetItem(str(obj['status']))
+                    dt_desligamento = QTableWidgetItem(str(obj['data_desligamento']))
+
+                    self.table.setItem(i, 0, mat)
+                    self.table.setItem(i, 1, nome_vendedor)
+                    self.table.setItem(i, 2, dt_admissao)
+                    self.table.setItem(i, 3, salario_base)
+                    self.table.setItem(i, 4, status)
+                    self.table.setItem(i, 5, dt_desligamento)
+        except Exception as e:
+            print(f"ERRO: {e}")
+
     @pyqtSlot()
     def abrir_dialog_create(self):
 

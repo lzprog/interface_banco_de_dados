@@ -41,8 +41,10 @@ class TelaClientes(Tela):
     def __init__(self):
         super().__init__("PAINEL - Clientes")
         self.c = ClientesRepository()
-        
-        
+        self.table = QTableWidget()
+        self.layout_conteudo.addWidget(self.table)
+        colunas = ["ID", "Nome", "Endereço", "Email"]
+        self.atualizar_tabela(self.c, self.table, colunas)
 
         #BOTOES_CONFIG
         layout_botoes =  QVBoxLayout()
@@ -80,6 +82,39 @@ class TelaClientes(Tela):
 
         self.layout_conteudo.addWidget(conteiner_botoes,
                                         alignment=Qt.AlignmentFlag.AlignCenter)
+
+    def atualizar_tabela(self, c : ClientesRepository, table : QTableWidget, columns):
+
+        fonte_table = QFont("Segoe UI", 12)
+        fonte_table.setBold(True)
+        table.setFont(fonte_table)
+        table.setStyleSheet(estilo_main_window)
+        colunas = columns
+        self.table.setColumnCount(len(colunas))
+        self.table.setHorizontalHeaderLabels(colunas)
+        self.table.setRowCount(0)
+        try:
+            all = c.read_all()
+            if all:
+                for i, obj in enumerate(all):
+
+                    self.table.insertRow(i)
+                    
+                    id = QTableWidgetItem(str(obj['cliente_id']))
+                    nome = QTableWidgetItem(str(obj['nome_cliente']))
+                    end = QTableWidgetItem(str(obj['end_residencial']))
+                    email = QTableWidgetItem(str(obj['email']))
+
+                    self.table.setItem(i, 0, id)
+                    self.table.setItem(i, 1, nome)
+                    self.table.setItem(i, 2, end)
+                    self.table.setItem(i, 3, email)
+        except Exception as e:
+            print(f"ERRO: {e}")
+
+
+
+
 
     
   

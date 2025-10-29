@@ -41,6 +41,11 @@ class TelaVendas(Tela):
     def __init__(self, parent=None):
         super().__init__("PAINEL - Vendas", parent)
         self.v = PedidosRepository()
+        self.table = QTableWidget()
+        self.layout_conteudo.addWidget(self.table)
+        colunas = ["ID", "DATA", "CLIENTE", "MATRÍCULA", "STATUS", "ENDEREÇO"]
+        self.atualizar_tabela(self.v, self.table, colunas)
+
 
         #BOTOES_CONFIG
         layout_botoes =  QVBoxLayout()
@@ -80,6 +85,36 @@ class TelaVendas(Tela):
         self.layout_conteudo.addWidget(conteiner_botoes, 
                                      alignment=Qt.AlignmentFlag.AlignCenter)
     
+    def atualizar_tabela(self, c : PedidosRepository, table : QTableWidget, columns):
+        fonte_table = QFont("Segoe UI", 12)
+        fonte_table.setBold(True)
+        table.setFont(fonte_table)
+        table.setStyleSheet(estilo_dialogo_formulario)
+        colunas = columns
+        self.table.setColumnCount(len(colunas))
+        self.table.setHorizontalHeaderLabels(colunas)
+        self.table.setRowCount(0)
+        try:
+            all = c.read_all()
+            if all:
+                for i, obj in enumerate(all):
+                    self.table.insertRow(i)
+                    id = QTableWidgetItem(str(obj['pedido_id']))
+                    data = QTableWidgetItem(str(obj['data_pedido']))
+                    id_cliente = QTableWidgetItem(str(obj['cliente_id']))
+                    matricula_vendedor = QTableWidgetItem(str(obj['matricula_vendedor']))
+                    status = QTableWidgetItem(str(obj['status_pedido']))
+                    end = QTableWidgetItem(str(obj['end_entrega']))
+                    self.table.setItem(i, 0, id)
+                    self.table.setItem(i, 1, data)
+                    self.table.setItem(i, 2, id_cliente)
+                    self.table.setItem(i, 3, matricula_vendedor)
+                    self.table.setItem(i, 4, status)
+                    self.table.setItem(i, 5, end)
+        except Exception as e:
+            print(f"ERRO: {e}")
+
+
     @pyqtSlot()
     def abrir_dialog_create(self):
 
