@@ -1,0 +1,137 @@
+from tela_base import Tela
+from estilos import estilo_botao, estilo_dialogo_formulario, estilo_label_menu, estilo_main_window
+from formularios import FormularioClienteInsertRead, FormularioClienteUpdateDelete
+from PyQt6.QtWidgets import (
+    QApplication,
+    QWidget,
+    QMainWindow,
+    QPushButton,
+    QLabel,
+    QLineEdit,
+    QVBoxLayout,
+    QHBoxLayout,
+    QGridLayout,
+    QStackedWidget,
+    QTableWidget,
+    QTableWidgetItem,
+    QMessageBox,
+    QComboBox,
+    QFormLayout,
+    QDialog,
+    QDialogButtonBox,
+    QSpacerItem,
+    QSizePolicy
+)
+from PyQt6.QtGui import (
+    QIcon,
+    QAction,
+    QFont
+)
+from PyQt6.QtCore import (
+    Qt,
+    QSize,
+    pyqtSignal,
+    pyqtSlot
+)
+from db.repositories.clientesRepository import ClientesRepository
+import sys
+
+
+class TelaClientes(Tela):
+    def __init__(self):
+        super().__init__("PAINEL - Clientes")
+        self.c = ClientesRepository()
+        
+        
+
+        #BOTOES_CONFIG
+        layout_botoes =  QVBoxLayout()
+        conteiner_botoes = QWidget()
+        conteiner_botoes.setMaximumWidth(600)
+
+        fonte_botoes = QFont("Segoe UI", 12)
+        fonte_botoes.setBold(True)
+
+        self.botao_create_cliente = QPushButton("Criar Cliente")
+        self.botao_create_cliente.setFont(fonte_botoes)
+        self.botao_create_cliente.setStyleSheet(estilo_botao)
+        self.botao_create_cliente.clicked.connect(self.abrir_dialog_create)
+
+        self.botao_read_cliente = QPushButton("Buscar Cliente")
+        self.botao_read_cliente.setFont(fonte_botoes)
+        self.botao_read_cliente.setStyleSheet(estilo_botao)
+        self.botao_read_cliente.clicked.connect(self.abrir_dialog_read)
+
+        self.botao_update_cliente = QPushButton("Atualizar Cliente")
+        self.botao_update_cliente.setFont(fonte_botoes)
+        self.botao_update_cliente.setStyleSheet(estilo_botao)
+        self.botao_update_cliente.clicked.connect(self.abrir_dialog_update)
+
+        self.botao_delete_cliente = QPushButton("Deletar Cliente")
+        self.botao_delete_cliente.setFont(fonte_botoes)
+        self.botao_delete_cliente.setStyleSheet(estilo_botao)
+        self.botao_delete_cliente.clicked.connect(self.abrir_dialog_delete)
+
+        layout_botoes.addWidget(self.botao_create_cliente)
+        layout_botoes.addWidget(self.botao_read_cliente)
+        layout_botoes.addWidget(self.botao_update_cliente)
+        layout_botoes.addWidget(self.botao_delete_cliente)
+        conteiner_botoes.setLayout(layout_botoes)
+
+        self.layout_conteudo.addWidget(conteiner_botoes,
+                                        alignment=Qt.AlignmentFlag.AlignCenter)
+
+    
+  
+    @pyqtSlot()
+    def abrir_dialog_create(self):
+
+        dialogo = FormularioClienteInsertRead()
+        if dialogo.exec() == QDialog.DialogCode.Accepted:
+            dados = dialogo.get_data()
+            id_cliente = dados['cliente_id']
+            nome_cliente = dados['nome_cliente']
+            end_cliente = dados['end_residencial']
+            email_cliente = dados['email']
+            print(f"Salvando novo cliente: {dados}")
+            self.c.create(id_cliente, nome_cliente, end_cliente, email_cliente)
+            
+    @pyqtSlot()
+    def abrir_dialog_read(self):
+
+        dialogo = FormularioClienteUpdateDelete()
+
+        if dialogo.exec() == QDialog.DialogCode.Accepted:
+            id_buscado = dialogo.get_data().text()
+            print(f"Id buscado: {id_buscado}")
+            read = self.c.read_by_id(id_buscado)
+            print(read)
+
+    @pyqtSlot()
+    def abrir_dialog_update(self):
+
+        dialogo = FormularioClienteInsertRead()
+        if dialogo.exec() == QDialog.DialogCode.Accepted:
+            dados = dialogo.get_data()
+            id_cliente = dados['cliente_id']
+            nome_cliente = dados['nome_cliente']
+            end_cliente = dados['end_residencial']
+            email_cliente = dados['email']
+            print(f"Atualizado dados cliente: {dados}")
+            self.c.update(id_cliente, nome_cliente, end_cliente, email_cliente)
+
+    @pyqtSlot()
+    def abrir_dialog_delete(self):
+
+        dialogo = FormularioClienteUpdateDelete()
+
+        if dialogo.exec() == QDialog.DialogCode.Accepted:
+            id_deletado = dialogo.get_data().text()
+            print(f"Id deletado: {id_deletado}")
+            deleted = self.c.delete(id_deletado)
+            print(deleted)
+
+
+        
+
+
